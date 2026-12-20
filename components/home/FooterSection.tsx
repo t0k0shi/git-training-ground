@@ -53,7 +53,7 @@ export function FooterSection({ count }: FooterSectionProps) {
         >
           {DOMO_ARIGATO.map((char, i) => (
             <span
-              key={i}
+              key={`${char}-${i}`}
               className="inline-block"
               style={{
                 color: i % 2 === 1 ? 'var(--accent)' : 'var(--ink)',
