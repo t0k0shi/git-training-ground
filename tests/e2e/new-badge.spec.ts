@@ -6,7 +6,15 @@ import { test, expect, type Page } from '@playwright/test';
 const contributors: { joinedAt: string }[] = JSON.parse(
   readFileSync(path.join(process.cwd(), 'data', 'contributors.json'), 'utf-8'),
 );
-const latest = contributors.map((c) => c.joinedAt).sort().at(-1)!;
+
+// 参加者が書いた値で、必須チェックのこのテストが落ちないようにする:
+// - ありえない月日（2026-13-01 など）は検査（CV-06）を通るので、読める日付だけから選ぶ
+// - 名前やメッセージに「NEW」「今週 +1 人」と書く人もいるので、文字ではなく data-testid で探す
+const latest = contributors
+  .map((c) => c.joinedAt)
+  .filter((d) => !Number.isNaN(Date.parse(`${d}T12:00:00Z`)))
+  .sort()
+  .at(-1)!;
 
 function noonAfter(days: number): Date {
   const d = new Date(`${latest}T12:00:00Z`);
@@ -30,11 +38,11 @@ test.describe('NEW の表示は、ページを開いた日で決まる', () => {
     await page.clock.setFixedTime(noonAfter(0));
     await page.goto('/');
 
-    const badges = page.getByTestId('contributor-card').getByText('NEW', { exact: true });
+    const badges = page.getByTestId('new-badge');
     await expect(badges).not.toHaveCount(0);
     const count = await badges.count();
     await expect(page.getByRole('button', { name: `今週の新顔 ${count}`, exact: true })).toBeVisible();
-    await expect(page.getByText(`今週 +${count} 人`)).toBeVisible();
+    await expect(page.getByTestId('new-this-week')).toHaveText(`今週 +${count} 人`);
     expect(errors).toEqual([]);
   });
 
@@ -44,8 +52,8 @@ test.describe('NEW の表示は、ページを開いた日で決まる', () => {
     await page.goto('/');
 
     await expect(page.getByRole('button', { name: '今週の新顔 0', exact: true })).toBeVisible();
-    await expect(page.getByTestId('contributor-card').getByText('NEW', { exact: true })).toHaveCount(0);
-    await expect(page.getByText(/今週 \+/)).toHaveCount(0);
+    await expect(page.getByTestId('new-badge')).toHaveCount(0);
+    await expect(page.getByTestId('new-this-week')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

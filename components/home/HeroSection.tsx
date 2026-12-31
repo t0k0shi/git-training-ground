@@ -116,7 +116,7 @@ export function HeroSection({ contributors }: HeroSectionProps) {
 
           <div className="text-left text-sm text-muted">
             {newThisWeek > 0 && (
-              <p>今週 <span className="font-bold text-accent">+{newThisWeek}</span> 人</p>
+              <p data-testid="new-this-week">今週 <span className="font-bold text-accent">+{newThisWeek}</span> 人</p>
             )}
             <div className="flex items-center gap-1 mt-2">
               {contributors.slice(-6).map((c) => (

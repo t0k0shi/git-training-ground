@@ -3,7 +3,7 @@ import { BP_MOBILE_PX } from '@/lib/breakpoints';
 const TILES = [
   {
     n: '01',
-    title: '失敗 OK',
+    title: '失敗OK',
     body: 'マージされなくても大丈夫。まず出してみることが大事。',
   },
   {
