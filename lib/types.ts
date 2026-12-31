@@ -21,7 +21,6 @@ export interface ContributorWithDerived extends Omit<Contributor, 'github'> {
   id: string;
   /** エントリを追加した人のアバターの URL。わからなければ null */
   avatarUrl: string | null;
-  isNew: boolean;
 }
 
 /** scripts/build-avatars.mjs が書き出す data/avatars.generated.json の 1 件 */
