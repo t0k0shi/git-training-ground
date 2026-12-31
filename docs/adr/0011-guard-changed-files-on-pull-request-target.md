@@ -33,3 +33,4 @@
 - **Positive**: どの PR にも検査が走り、PR 側から無効化できない。
 - **Negative**: `pull_request_target` を使う workflow が増える。PR のコードを checkout しない、という制約を守り続ける必要がある（レビュー時の確認項目に加える）。
 - **運用**: 外部に任せてよいコードの課題は、オーナーが Issue に `contribution-welcome` ラベルを付けて開放する。どの課題に取り組めるかが Issue 一覧で事前に分かる。
+- **追記（2026-12-31）**: GitHub が公開リポジトリの `pull_request_target` を既定で禁止したため、Actions ポリシーでこの workflow と `pr-comment.yml` だけを許可した。設定は [branch-protection.md](../branch-protection.md) を参照。
