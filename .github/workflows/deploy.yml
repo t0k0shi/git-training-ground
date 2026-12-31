@@ -9,11 +9,9 @@ on:
       - '**/*.md'
   workflow_dispatch:
 
+# 公開の権限（pages・id-token）は、依存のインストールやビルドをする build には渡さず、deploy だけに渡す
 permissions:
   contents: read
-  pull-requests: read # build-avatars.mjs が、エントリを追加した PR の作成者を引く
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,6 +20,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # build-avatars.mjs が、エントリを追加した PR の作成者を引く
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,6 +61,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

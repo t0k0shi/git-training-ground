@@ -6,17 +6,19 @@
 | 層 | 仕組み | 役割 |
 |---|---|---|
 | 1 | `.github/workflows/guard-files.yml` | 初心者に「何を変えてはいけないか」を日本語で返す |
-| 2 | `.github/CODEOWNERS` | `data/contributors.json` 以外の変更にオーナー承認を要求する |
-| 3 | ブランチ保護（本書） | PR 必須、必須チェック、コードオーナー承認、強制 push 禁止 |
+| 2 | `.github/CODEOWNERS` | `data/contributors.json` 以外の変更で、オーナーにレビューを自動で依頼する |
+| 3 | ブランチ保護（本書） | PR 必須、必須チェック、強制 push 禁止 |
 
-層 2 の CODEOWNERS は、ブランチ保護の「Require review from Code Owners」を有効にして初めて効きます。
+層 2 はレビューの依頼だけで、承認がなくてもマージは止まりません。理由は「承認を必須にしない理由」を見てください。
 
 ## 設定する内容
 
-- Pull Request 必須（承認 1 件、コードオーナーのレビュー必須）
+- Pull Request 必須（承認は 0 件でよい）
+- PR を最新の `main` に合わせてからマージする
+- レビューのスレッドをすべて解決してからマージする
 - 必須ステータスチェック: `guard-files`、`validate`、`test`、`e2e`、`merge-guard`
 - 強制 push の禁止、ブランチ削除の禁止
-- 管理者（オーナー）は例外とする。オーナーは自分の PR を自分で承認できないため（「オーナー自身の PR」参照）
+- 管理者（オーナー）は例外とする。CI の障害などで必須チェックが動かないときに備えるため
 
 ## 事前準備
 
@@ -35,11 +37,11 @@
 2. **Add branch ruleset**（または **Add classic branch protection rule**）を選び、対象ブランチを `main` にする
 3. 次を有効にする
    - **Require a pull request before merging**
-     - Required approvals: `1`
-     - **Require review from Code Owners**
+     - Required approvals: `0`（**Require review from Code Owners** は有効にしない）
+     - **Require conversation resolution before merging**
    - **Require status checks to pass before merging**
      - 検索して次の 5 つを追加: `guard-files`、`validate`、`test`、`e2e`、`merge-guard`
-     - 必要に応じて **Require branches to be up to date before merging**
+     - **Require branches to be up to date before merging**
    - **Block force pushes**
    - **Restrict deletions**（classic では「Allow deletions」を無効のままにする）
 4. オーナーを例外にする
@@ -57,15 +59,16 @@ gh api -X PUT repos/t0k0shi/git-training-ground/branches/main/protection \
   --input - <<'JSON'
 {
   "required_status_checks": {
-    "strict": false,
+    "strict": true,
     "contexts": ["guard-files", "validate", "test", "e2e", "merge-guard"]
   },
   "enforce_admins": false,
   "required_pull_request_reviews": {
-    "required_approving_review_count": 1,
-    "require_code_owner_reviews": true,
-    "dismiss_stale_reviews": true
+    "required_approving_review_count": 0,
+    "require_code_owner_reviews": false,
+    "dismiss_stale_reviews": false
   },
+  "required_conversation_resolution": true,
   "restrictions": null,
   "allow_force_pushes": false,
   "allow_deletions": false
@@ -77,7 +80,7 @@ JSON
 
 ```bash
 gh api repos/t0k0shi/git-training-ground/branches/main/protection \
-  --jq '{checks: .required_status_checks.contexts, codeowners: .required_pull_request_reviews.require_code_owner_reviews, force_push: .allow_force_pushes.enabled, deletions: .allow_deletions.enabled}'
+  --jq '{checks: .required_status_checks.contexts, strict: .required_status_checks.strict, approvals: .required_pull_request_reviews.required_approving_review_count, conversations: .required_conversation_resolution.enabled, force_push: .allow_force_pushes.enabled, deletions: .allow_deletions.enabled}'
 ```
 
 ## `pull_request_target` を許可する Actions ポリシー
@@ -121,21 +124,19 @@ JSON
 必須でないと、validate が失敗していてもマージでき、誤ったデータが main に入ります（PR #63 で、2 回目の参加の `+2` の付け忘れがマージできる状態になった）。
 全 PR で動き、`contributors.json` を変更していない PR では検証を飛ばして成功にするため、必須にしてもほかの PR は止まりません。
 
-### オーナー自身の PR
+### 承認を必須にしない理由
 
-PR の作者は自分の PR を承認できません。コードオーナーはオーナー 1 人なので、管理者も保護の対象にすると、オーナーがコードを変えた PR はマージできなくなります。
-そのため、本書ではオーナー（管理者）を例外にしています。参加者の PR には、引き続きコードオーナーの承認と必須チェックがかかります。
+`main` にマージできるのは、書き込み権限のあるオーナー 1 人だけです。参加者は Fork から PR を出すので、自分ではマージできません。オーナーが内容を見てマージすること自体が、承認の代わりになります。
+承認を必須にすると、オーナーは自分の PR を承認できないので、毎回、管理者の権限で保護を飛ばすことになります。すると必須チェックも一緒に飛ばせてしまいます。
 
-オーナーは保護を回避してマージできるので、自分の PR でも必須チェックがすべて通ってからマージしてください。
+書き込み権限のある人を増やすときは、承認 1 件と **Require review from Code Owners** を有効にしてください。
 
-承認数を `0` にして「コードオーナーのレビュー必須」を外す方法でもオーナーの PR はマージできますが、第 2 層（CODEOWNERS）が効かなくなるので採りません。
-
-`data/contributors.json` だけを変更する PR は CODEOWNERS の対象外のため、コードオーナーの承認なしでマージできます。
+オーナーは管理者なので保護を飛ばせますが、自分の PR でも必須チェックがすべて通ってからマージしてください。
 
 ### 動作確認
 
 設定後、サブアカウントから次の PR を出して確認します。
 
 1. `app/` 配下のファイルを変えた PR: `guard-files` が失敗し、日本語のメッセージが出る
-2. `contribution-welcome` ラベル付きの Issue を `Closes #番号` で参照した PR: `guard-files` が通り、マージにはコードオーナーの承認が要る
-3. `data/contributors.json` だけを変えた PR: すべてのチェックが通り、コードオーナーの承認なしでマージできる
+2. `contribution-welcome` ラベル付きの Issue を `Closes #番号` で参照した PR: `guard-files` が通り、オーナーにレビューが依頼される
+3. `data/contributors.json` だけを変えた PR: すべてのチェックが通る
