@@ -169,7 +169,7 @@ describe('CLI', () => {
     spawnSync('node', [script], {
       input: stdin,
       encoding: 'utf-8',
-      env: { PATH: process.env.PATH ?? '', ...env },
+      env: { NODE_ENV: 'test', PATH: process.env.PATH ?? '', ...env },
     });
 
   it('許可外ファイルがあれば exit 1 で日本語メッセージを出す', () => {
@@ -209,7 +209,7 @@ describe('CLI', () => {
   it('extract-issues サブコマンドは PR_BODY から Issue 番号を 1 行 1 件で出す', () => {
     const r = spawnSync('node', [script, 'extract-issues'], {
       encoding: 'utf-8',
-      env: { PATH: process.env.PATH ?? '', PR_BODY: 'Closes #4\nfixes #9' },
+      env: { NODE_ENV: 'test', PATH: process.env.PATH ?? '', PR_BODY: 'Closes #4\nfixes #9' },
     });
     expect(r.status).toBe(0);
     expect(r.stdout.trim().split('\n')).toEqual(['4', '9']);

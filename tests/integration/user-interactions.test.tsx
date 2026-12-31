@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { ComponentType, AnchorHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -20,7 +20,7 @@ vi.mock('next/link', () => ({
 
 describe('ユーザーインタラクション: FAQ展開・折りたたみシーケンス', () => {
   // 動的インポートでFAQコンポーネントをロード
-  let FAQ: ComponentType;
+  let FAQ: typeof import('@/components/tutorial/FAQ').FAQ;
 
   beforeEach(async () => {
     const mod = await import('@/components/tutorial/FAQ');
@@ -106,7 +106,7 @@ describe('ユーザーインタラクション: FAQ展開・折りたたみシ�
 });
 
 describe('ユーザーインタラクション: CodeBlockコピー操作', () => {
-  let CodeBlock: ComponentType<{ children: ReactNode; lang?: string }>;
+  let CodeBlock: typeof import('@/components/tutorial/CodeBlock').CodeBlock;
 
   beforeEach(async () => {
     const mod = await import('@/components/tutorial/CodeBlock');
@@ -191,7 +191,7 @@ npm run dev`;
 });
 
 describe('ユーザーインタラクション: StepGuide 展開', () => {
-  let StepGuide: ComponentType<{ step: number; title: string; children?: ReactNode }>;
+  let StepGuide: typeof import('@/components/tutorial/StepGuide').StepGuide;
 
   beforeEach(async () => {
     const mod = await import('@/components/tutorial/StepGuide');

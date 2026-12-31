@@ -48,7 +48,7 @@ describe('CLI', () => {
     return dir;
   };
   const run = (dir: string) =>
-    spawnSync('node', [script, dir, BASE], { encoding: 'utf-8', env: { PATH: process.env.PATH ?? '' } });
+    spawnSync('node', [script, dir, BASE], { encoding: 'utf-8', env: { NODE_ENV: 'test', PATH: process.env.PATH ?? '' } });
 
   it('basePath のないリンクがあれば exit 1 で、ファイル名とリンクを出す', () => {
     const dir = makeOut({ 'index.html': '<a href="/tutorial">参加する</a>', 'tutorial.html': '<a href="/git-training-ground">ok</a>' });
