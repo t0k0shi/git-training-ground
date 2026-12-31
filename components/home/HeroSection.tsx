@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { isNewContributor } from '@/lib/new-contributor';
 import type { ContributorWithDerived } from '@/lib/types';
 import { shareSite } from '@/lib/share';
+import { useToday } from '@/lib/use-today';
 import { FloatingBubbles } from './FloatingBubbles';
 import { BubbleTooltip } from './BubbleTooltip';
 import { LiveCounter } from './LiveCounter';
@@ -29,7 +31,9 @@ export function HeroSection({ contributors }: HeroSectionProps) {
   };
 
   const count = contributors.length;
-  const newThisWeek = contributors.filter((c) => c.isNew).length;
+  const today = useToday();
+  const newThisWeek =
+    today === null ? 0 : contributors.filter((c) => isNewContributor(c.joinedAt, new Date(today))).length;
 
   return (
     <section
@@ -111,7 +115,9 @@ export function HeroSection({ contributors }: HeroSectionProps) {
           <LiveCounter target={count} />
 
           <div className="text-left text-sm text-muted">
-            <p>今週 <span className="font-bold text-accent">+{newThisWeek}</span> 人</p>
+            {newThisWeek > 0 && (
+              <p>今週 <span className="font-bold text-accent">+{newThisWeek}</span> 人</p>
+            )}
             <div className="flex items-center gap-1 mt-2">
               {contributors.slice(-6).map((c) => (
                 <Avatar key={c.id} src={c.avatarUrl} alt={c.name} size={24} className="rounded-full border border-line" />

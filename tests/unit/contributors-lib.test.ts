@@ -8,56 +8,7 @@ vi.mock('fs/promises', () => ({
 }));
 
 import fs from 'fs/promises';
-import { daysAgo, getContributors } from '@/lib/contributors';
-
-describe('daysAgo', () => {
-  it('今日（0日前）は 0 を返す', () => {
-    const today = new Date('2026-04-24T12:00:00Z');
-    expect(daysAgo('2026-04-24', today)).toBe(0);
-  });
-
-  it('昨日（1日前）は 1 を返す', () => {
-    const today = new Date('2026-04-25T12:00:00Z');
-    expect(daysAgo('2026-04-24', today)).toBe(1);
-  });
-
-  it('7日前は 7 を返す', () => {
-    const today = new Date('2026-05-01T12:00:00Z');
-    expect(daysAgo('2026-04-24', today)).toBe(7);
-  });
-
-  it('8日前は 8 を返す', () => {
-    const today = new Date('2026-05-02T12:00:00Z');
-    expect(daysAgo('2026-04-24', today)).toBe(8);
-  });
-
-  describe('UTC 暦日基準（タイムゾーンに依存しない）', () => {
-    it('UTC 日付が変わる直前（23:59:59.999Z）はまだ 0 日前', () => {
-      const now = new Date('2026-04-24T23:59:59.999Z');
-      expect(daysAgo('2026-04-24', now)).toBe(0);
-    });
-
-    it('UTC 日付が変わった直後（00:00:00Z）は 1 日前', () => {
-      const now = new Date('2026-04-25T00:00:00.000Z');
-      expect(daysAgo('2026-04-24', now)).toBe(1);
-    });
-
-    it('時刻付きの日付でも UTC の暦日で数える（23:00Z 参加の 2 時間後は翌日で 1 日前）', () => {
-      const now = new Date('2026-04-25T01:00:00.000Z');
-      expect(daysAgo('2026-04-24T23:00:00Z', now)).toBe(1);
-    });
-
-    it('UTC+9 の深夜表記でも UTC の暦日に正規化する（+09:00 の 04-25 08:00 は UTC の 04-24）', () => {
-      const now = new Date('2026-04-25T00:00:00.000Z');
-      expect(daysAgo('2026-04-25T08:00:00+09:00', now)).toBe(1);
-    });
-
-    it('未来の日付は負の値を返す', () => {
-      const now = new Date('2026-04-24T12:00:00.000Z');
-      expect(daysAgo('2026-04-26', now)).toBe(-2);
-    });
-  });
-});
+import { getContributors } from '@/lib/contributors';
 
 const AVATARS_PATH = /avatars\.generated\.json$/;
 
@@ -93,7 +44,6 @@ describe('getContributors', () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe('ketts');
-    expect(typeof result[0].isNew).toBe('boolean');
   });
 
   it('アバターは生成ファイルの追加者の ID から作る（github 欄は使わない）', async () => {
@@ -152,12 +102,13 @@ describe('getContributors', () => {
     expect(result.map((c) => c.id)).toEqual(['entry-0', 'entry-1']);
   });
 
-  it('joinedAt が 7 日以内の場合 isNew が true になる', async () => {
+  // ビルド時に決めると、次のデプロイまで NEW が消えなくなる。NEW の判定はブラウザで行う
+  it('NEW かどうか（isNew）を、ビルド時のデータに含めない', async () => {
     mockFiles([{ ...base, name: 'newuser' }]);
 
-    const result = await getContributors();
+    const [c] = await getContributors();
 
-    // テスト環境では実際の現在日時を使うため、isNew の型のみ確認
-    expect(typeof result[0].isNew).toBe('boolean');
+    expect(c).not.toHaveProperty('isNew');
+    expect(c.joinedAt).toBe('2026-04-24');
   });
 });

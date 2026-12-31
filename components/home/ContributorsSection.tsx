@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { isNewContributor } from '@/lib/new-contributor';
 import type { ContributorWithDerived } from '@/lib/types';
+import { useToday } from '@/lib/use-today';
 import { ContributorCard } from './ContributorCard';
 
 type Filter = 'all' | 'new';
@@ -13,18 +15,22 @@ interface ContributorsSectionProps {
 export function ContributorsSection({ contributors }: ContributorsSectionProps) {
   const [filter, setFilter] = useState<Filter>('all');
 
-  const newCount = useMemo(
-    () => contributors.filter((c) => c.isNew).length,
-    [contributors],
-  );
+  const today = useToday();
+
+  // 件数・絞り込み・カードのバッジが食い違わないように、判定はここで 1 回だけ行う
+  const newIds = useMemo(() => {
+    if (today === null) return new Set<string>();
+    const now = new Date(today);
+    return new Set(contributors.filter((c) => isNewContributor(c.joinedAt, now)).map((c) => c.id));
+  }, [contributors, today]);
 
   // 新しく追加された人を上に出す。contributors.json は追加された順に並んでいるので、後ろから並べる
   // （joinedAt は参加者が手で書くので、並びには使わない）
   const newestFirst = useMemo(() => [...contributors].reverse(), [contributors]);
 
   const visible = useMemo(
-    () => (filter === 'all' ? newestFirst : newestFirst.filter((c) => c.isNew)),
-    [newestFirst, filter],
+    () => (filter === 'all' ? newestFirst : newestFirst.filter((c) => newIds.has(c.id))),
+    [newestFirst, filter, newIds],
   );
 
   return (
@@ -70,7 +76,7 @@ export function ContributorsSection({ contributors }: ContributorsSectionProps) 
                 filter === 'new' ? 'bg-ink text-bg' : 'text-ink hover:bg-ink/5'
               }`}
             >
-              今週の新顔 {newCount}
+              今週の新顔 {newIds.size}
             </button>
           </div>
         </div>
@@ -80,7 +86,7 @@ export function ContributorsSection({ contributors }: ContributorsSectionProps) 
           style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}
         >
           {visible.map((c) => (
-            <ContributorCard key={c.id} contributor={c} />
+            <ContributorCard key={c.id} contributor={c} isNew={newIds.has(c.id)} />
           ))}
         </div>
 
