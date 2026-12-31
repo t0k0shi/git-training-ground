@@ -80,6 +80,39 @@ gh api repos/t0k0shi/git-training-ground/branches/main/protection \
   --jq '{checks: .required_status_checks.contexts, codeowners: .required_pull_request_reviews.require_code_owner_reviews, force_push: .allow_force_pushes.enabled, deletions: .allow_deletions.enabled}'
 ```
 
+## `pull_request_target` を許可する Actions ポリシー
+
+GitHub は、公開リポジトリの `pull_request_target` を既定で禁止しています。許可しないと `guard-files` が `startup_failure` になり、必須チェックの結果が返らないため、すべての PR がマージできなくなります（2026-12 に発生）。
+そのため、次の 2 つのワークフローだけを許可しています（2026-12-31 設定）。
+
+| ワークフロー | `pull_request_target` が必要な理由 |
+|---|---|
+| `guard-files.yml` | PR 側から検査を書き換えられないようにする（[ADR-0011](./adr/0011-guard-changed-files-on-pull-request-target.md)） |
+| `pr-comment.yml` | Fork からの PR にコメントを書く |
+
+画面では **Settings** > **Actions** > **Policies** で確認できます。`gh api` で作る場合:
+
+```bash
+gh api -X POST -H "X-GitHub-Api-Version: 2026-03-10" \
+  repos/t0k0shi/git-training-ground/actions/policies --input - <<'JSON'
+{
+  "name": "Allow pull_request_target for guard-files and pr-comment",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": {
+      "include": [".github/workflows/guard-files.yml", ".github/workflows/pr-comment.yml"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    { "type": "restrict_action_events", "parameters": { "allowed_events": ["pull_request_target"] } }
+  ]
+}
+JSON
+```
+
+`pull_request_target` を使うワークフローを足すとき、またはファイル名を変えるときは、このポリシーも直してください。対象にしてよいのは、PR のコードを checkout も実行もしないワークフローだけです（[ADR-0007](./adr/0007-use-pull-request-target-for-ai-review.md)）。
+
 ## 注意事項
 
 ### `validate` を必須チェックにする理由

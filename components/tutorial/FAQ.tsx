@@ -61,7 +61,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: '本名を出したくない',
-    answer: 'カードに出るのは name に書いた名前だけです。ニックネームで参加してください。アバターは PR を出したアカウントのもの（GitHub のプロフィール画像）が出ます。なお、GitHub 上の PR には、PR を出したアカウントが残ります。',
+    answer: 'カードに出るのは name に書いた名前だけです。ニックネームで参加してください。アバターは PR を出したアカウントのもの（GitHub のプロフィール画像）が出ます。なお、GitHub 上の PR には、PR を出したアカウントが残ります。コミットにはメールアドレスも記録されるので、始める前に GitHub の設定（Settings → Emails）で「Keep my email addresses private」をオンにしてください。',
   },
   {
     question: '"github" の行を書いてしまった',

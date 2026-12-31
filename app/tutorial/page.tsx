@@ -42,6 +42,14 @@ export default function TutorialPage() {
           <p className="mt-4 text-sm text-ink-2">
             ※ Gitのインストールは不要です。すべてブラウザ上で完結します。コマンドラインで操作したい方向けに各ステップの最後に補足を載せています。
           </p>
+          <div className="mt-4 bg-bg-2 border border-line rounded-lg p-4 text-sm text-ink-2">
+            <p className="font-medium mb-2">始める前に: メールアドレスを非公開にする</p>
+            <p>
+              コミットにはメールアドレスが記録され、公開リポジトリでは誰でも見られます。あとから消すのは難しいので、始める前に GitHub の{' '}
+              <a href="https://github.com/settings/emails" className="text-accent underline" target="_blank" rel="noopener noreferrer">メール設定</a>
+              で「<strong>Keep my email addresses private</strong>」をオンにしておくのがおすすめです。ブラウザでのコミットには、代わりに GitHub の匿名のアドレス（<code className="bg-ink/5 px-1 rounded">noreply</code>）が使われます。
+            </p>
+          </div>
         </section>
 
         {/* ステップガイド */}

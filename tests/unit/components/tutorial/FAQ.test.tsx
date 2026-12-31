@@ -35,6 +35,14 @@ describe('FAQ', () => {
     }
   });
 
+  it('「本名を出したくない」の回答で、メールアドレスを非公開にする設定を案内する', () => {
+    render(<FAQ />);
+
+    fireEvent.click(screen.getByRole('button', { name: /本名を出したくない/ }));
+
+    expect(screen.getByText(/Keep my email addresses private/)).toBeInTheDocument();
+  });
+
   it('初期状態では回答が表示されない', () => {
     render(<FAQ />);
 
