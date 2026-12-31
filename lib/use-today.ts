@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { utcDayStart } from './new-contributor';
 
-// 開いたままのタブでは更新しない。次に読み込んだときに反映されればよい
+// 日付が変わっても、自分からは再描画しない（再描画されたときは新しい日付になる）。次に読み込んだときに反映されればよい
 const subscribe = () => () => {};
 
 const getToday = () => utcDayStart(new Date());

@@ -32,6 +32,7 @@ export function ContributorCard({ contributor, isNew = false }: ContributorCardP
     >
       {isNew && (
         <span
+          data-testid="new-badge"
           className="absolute -top-2 -right-2 px-2 py-0.5 rounded-pill bg-accent text-paper font-mono text-[10px] font-bold tracking-wider"
         >
           NEW
