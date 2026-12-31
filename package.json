@@ -17,7 +17,7 @@
     "capture:tutorial": "tsx scripts/capture-tutorial-images.ts"
   },
   "dependencies": {
-    "next": "16.1.6",
+    "next": "16.5.3",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
@@ -30,14 +30,14 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitest/ui": "^4.0.18",
+    "@vitest/ui": "^4.1.12",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.3",
     "jsdom": "^28.0.0",
     "serve": "^14.2.5",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
     "typescript": "^5",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.12"
   }
 }
