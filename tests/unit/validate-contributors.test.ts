@@ -122,6 +122,28 @@ describe('validateContributors', () => {
     });
   });
 
+  describe('CV-09: 各フィールドが文字列', () => {
+    const requiredFields = ['name', 'favoriteColor', 'favoriteEmoji', 'message', 'joinedAt'];
+
+    for (const field of requiredFields) {
+      it.each([
+        ['配列', ['x']],
+        ['オブジェクト', { a: 1 }],
+        ['数値', 20261016],
+        ['真偽値', true],
+      ])(`${field} が%sだとエラー`, (_label, value) => {
+        const errors = validateContributors([{ ...validEntry, [field]: value }]);
+        expect(errors.map((e) => e.check)).toEqual(['CV-09']);
+        expect(errors[0].message).toContain(`"${field}"`);
+      });
+    }
+
+    it('null は CV-04 だけで知らせる（同じ項目に 2 つのエラーを出さない）', () => {
+      const errors = validateContributors([{ ...validEntry, name: null }]);
+      expect(errors.map((e) => e.check)).toEqual(['CV-04']);
+    });
+  });
+
   // v6 で github 欄をなくした（ADR-0016）。CV-07（重複）は欠番
   describe('github 欄（v6 では使わない）', () => {
     it('github 欄がなくてもOK', () => {

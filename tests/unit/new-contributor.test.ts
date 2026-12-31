@@ -63,7 +63,8 @@ describe('isNewContributor', () => {
     expect(isNewContributor('2026-10-16', new Date(now))).toBe(expected);
   });
 
-  it('日付として読めない値は NEW にしない', () => {
-    expect(isNewContributor('', new Date('2026-10-16T12:00:00Z'))).toBe(false);
+  // 検査（CV-06）は桁の形だけを見るので、ありえない月日も届く
+  it.each(['', '2026-13-01', '2026-31-12'])('日付として読めない値（"%s"）は NEW にしない', (joinedAt) => {
+    expect(isNewContributor(joinedAt, new Date('2026-10-16T12:00:00Z'))).toBe(false);
   });
 });

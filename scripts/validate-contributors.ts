@@ -49,6 +49,17 @@ export function validateContributors(data: unknown): ValidationError[] {
       }
     }
 
+    // CV-09: 型チェック。下の CV-05・06・08 は文字列だけを調べるので、文字列以外はここで止める
+    for (const field of REQUIRED_FIELDS) {
+      const val = entry[field];
+      if (val !== null && val !== undefined && typeof val !== 'string') {
+        errors.push({
+          check: 'CV-09',
+          message: `❌ CV-09: ${idx} の "${field}" が文字列ではありません。値をダブルクォート（"）で囲んでください（例: "${field}": "..."）。`,
+        });
+      }
+    }
+
     // CV-05: favoriteColor 形式チェック
     if (typeof entry.favoriteColor === 'string' && entry.favoriteColor !== '') {
       if (!COLOR_PATTERN.test(entry.favoriteColor)) {
