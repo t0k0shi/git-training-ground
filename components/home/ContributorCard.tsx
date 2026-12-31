@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 
 interface ContributorCardProps {
   contributor: ContributorWithDerived;
+  isNew?: boolean;
 }
 
 function formatJoinedAt(iso: string): string {
@@ -12,8 +13,8 @@ function formatJoinedAt(iso: string): string {
   return iso.replace(/-/g, '/');
 }
 
-export function ContributorCard({ contributor }: ContributorCardProps) {
-  const { name, favoriteEmoji, favoriteColor, message, avatarUrl, joinedAt, isNew } = contributor;
+export function ContributorCard({ contributor, isNew = false }: ContributorCardProps) {
+  const { name, favoriteEmoji, favoriteColor, message, avatarUrl, joinedAt } = contributor;
 
   // グローの色だけをインラインで渡し、hover 時の濃さ・広がりは globals.css の
   // .contributor-card:hover が CSS 変数を切り替えて表現する（JS 未ロードでも hover が効く）

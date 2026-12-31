@@ -11,7 +11,6 @@ const contributor: ContributorWithDerived = {
   joinedAt: '2026-04-24',
   id: 'entry-0',
   avatarUrl: 'https://avatars.githubusercontent.com/u/3?s=80',
-  isNew: false,
 };
 
 describe('BubbleTooltip', () => {

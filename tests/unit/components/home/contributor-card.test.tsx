@@ -11,7 +11,6 @@ const makeContributor = (overrides: Partial<ContributorWithDerived> = {}): Contr
   joinedAt: '2026-04-24',
   id: 'entry-0',
   avatarUrl: 'https://avatars.githubusercontent.com/u/3?s=80',
-  isNew: false,
   ...overrides,
 });
 
@@ -38,12 +37,12 @@ describe('ContributorCard', () => {
   });
 
   it('isNew=true のとき NEW バッジが表示される', () => {
-    render(<ContributorCard contributor={makeContributor({ isNew: true })} />);
+    render(<ContributorCard contributor={makeContributor()} isNew />);
     expect(screen.getByText('NEW')).toBeInTheDocument();
   });
 
   it('isNew=false のとき NEW バッジは表示されない', () => {
-    render(<ContributorCard contributor={makeContributor({ isNew: false })} />);
+    render(<ContributorCard contributor={makeContributor()} isNew={false} />);
     expect(screen.queryByText('NEW')).not.toBeInTheDocument();
   });
 
