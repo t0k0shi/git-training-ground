@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest は Ubuntu 26.04 になり、今の Playwright（1.58.1）が対応していない。対応する版に上げるまで固定する
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
