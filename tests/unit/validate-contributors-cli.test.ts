@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'child_process';
+import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -10,6 +11,8 @@ import os from 'os';
 // CI で silent 成功扱いされる事故を防ぐ。
 
 const SCRIPT_PATH = path.resolve(__dirname, '../../scripts/validate-contributors.ts');
+// npx は Windows では npx.cmd なので、spawnSync('npx') では起動できない。node で tsx の CLI を直接動かす
+const TSX_CLI = createRequire(import.meta.url).resolve('tsx/cli');
 const ORIGINAL_DATA_PATH = path.resolve(__dirname, '../../data/contributors.json');
 
 // 正常系は、参加者が編集する data/contributors.json の中身に左右されないよう、固定のデータで確かめる。
@@ -49,7 +52,7 @@ afterAll(() => {
 });
 
 function runCli(): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync('npx', ['tsx', SCRIPT_PATH], {
+  const result = spawnSync(process.execPath, [TSX_CLI, SCRIPT_PATH], {
     cwd: path.resolve(__dirname, '../..'),
     encoding: 'utf-8',
     timeout: 30000,
